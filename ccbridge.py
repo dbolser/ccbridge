@@ -21,8 +21,9 @@ from email.message import EmailMessage
 from email.utils import make_msgid
 from pathlib import Path
 
-ADDRESS = "dan.bolser@outsee.co.uk"
-PASSWORD_FILE = Path("~/.config/ccbridge/app_password").expanduser()
+CONFIG = Path("~/.config/ccbridge").expanduser()
+ADDRESS = (CONFIG / "address").read_text().strip()  # your Gmail address
+PASSWORD_FILE = CONFIG / "app_password"
 STATE_FILE = Path("~/.local/state/ccbridge/sessions.json").expanduser()
 WORKDIR = Path(__file__).resolve().parent / "workspace"
 SUBJECT_RE = re.compile(r"^\s*(re:\s*)*claude code\s*:", re.I)
@@ -71,7 +72,7 @@ def send_reply(request: EmailMessage, text: str) -> None:
     reply["From"] = f"Claude Code bridge <{ADDRESS}>"
     reply["To"] = ADDRESS
     reply["Subject"] = subject if subject.lower().startswith("re:") else f"Re: {subject}"
-    reply["Message-ID"] = make_msgid(domain="outsee.co.uk")
+    reply["Message-ID"] = make_msgid(domain=ADDRESS.rpartition("@")[2])
     reply["In-Reply-To"] = request["Message-ID"]
     reply["References"] = f'{request.get("References", "")} {request["Message-ID"]}'.strip()
     reply[BRIDGE_HEADER] = "reply"
